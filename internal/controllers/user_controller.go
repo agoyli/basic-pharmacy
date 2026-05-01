@@ -13,10 +13,12 @@ func UserList(c *gin.Context) {
 	offsetStr := c.Query("offset")
 	offset, _ := strconv.Atoi(offsetStr)
 	search := c.Query("search")
+	role := c.Query("role")
 	list, err := repositories.UserList(c, repositories.UserFilter{
 		Limit:  limit,
 		Offset: offset,
 		Search: search,
+		Role:   role,
 	})
 	if err != nil {
 		c.JSON(500, gin.H{
