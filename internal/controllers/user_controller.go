@@ -1,0 +1,38 @@
+package controllers
+
+import (
+	"strconv"
+
+	"github.com/agoyli/basic-pharmacy/internal/repositories"
+	"github.com/gin-gonic/gin"
+)
+
+func UserList(c *gin.Context) {
+	limitStr := c.Query("limit")
+	limit, _ := strconv.Atoi(limitStr)
+	offsetStr := c.Query("offset")
+	offset, _ := strconv.Atoi(offsetStr)
+	search := c.Query("search")
+	list, err := repositories.UserList(c, repositories.UserFilter{
+		Limit:  limit,
+		Offset: offset,
+		Search: search,
+	})
+	if err != nil {
+		c.JSON(500, gin.H{
+			"success":   false,
+			"error_msg": err.Error(),
+		})
+		return
+	}
+
+	c.JSON(200, gin.H{
+		"success": true,
+		"data":    list,
+	})
+	return
+}
+
+func UserRoutes(rg *gin.RouterGroup) {
+	rg.GET("admin/users", UserList)
+}
